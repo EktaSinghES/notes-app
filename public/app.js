@@ -17,6 +17,7 @@ function render(notes) {
     $('list').appendChild(li);
   }
   $('empty').hidden = notes.length > 0;
+  $('count').textContent = `${notes.length} note${notes.length === 1 ? '' : 's'}`;
 }
 
 async function load() {
