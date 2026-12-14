@@ -1,0 +1,38 @@
+# Runs the notes app and MongoDB together.
+#   docker compose up -d     then open http://localhost:3000
+services:
+  app:
+    build: .
+    image: ${DOCKERHUB_USER:-local}/notes-app:${TAG:-1.0.0}
+    container_name: notes-app
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      MONGO_URL: mongodb://mongo:27017/notesdb   # "mongo" is the service name, resolved by Compose DNS
+    depends_on:
+      mongo:
+        condition: service_healthy
+    networks:
+      - notes-net
+
+  mongo:
+    image: mongo:7
+    container_name: notes-mongo
+    restart: unless-stopped
+    volumes:
+      - mongo-data:/data/db                      # persistent storage
+    networks:
+      - notes-net
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+networks:
+  notes-net:
+    driver: bridge
+
+volumes:
+  mongo-data:
